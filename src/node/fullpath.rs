@@ -16,7 +16,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub fn into_tracker<I>(iter: I, root: &str) -> impl Iterator<Item = Result<PathedNode>>
+pub fn into_tracker<I>(iter: I, root: &str) -> impl Iterator<Item = Result<PathedNode>> + use<I>
 where
     I: Iterator<Item = Result<SureNode>>,
 {

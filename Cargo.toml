@@ -1,7 +1,6 @@
 [workspace]
 members = ["weave"]
 default-members = [".", "weave"]
-resolver = "2"
 
 [package]
 name = "rsure"
@@ -16,7 +15,8 @@ executable for scanning and checking trees.
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/d3zd3z/rsure"
-edition = "2018"
+edition = "2024"
+rust-version = "1.85"
 
 exclude = [
     "2sure.*.gz"

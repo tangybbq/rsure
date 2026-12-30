@@ -13,7 +13,7 @@ which needs `Box<dyn Error>`.
 
 - [x] Add a `[workspace]` with `weave`, so one command tests everything.
 - [x] Remove `naming/` (unused) and `benches/hash.rs` (did not build).
-- [ ] Move to edition 2024 and set `rust-version`.
+- [x] Move to edition 2024 and set `rust-version`.
 - [ ] Run rustfmt as its own commit, then clear the clippy errors and warnings.
 - [ ] Replace old dependencies:
   - `structopt` with `clap` derive, and `tempdir` with `tempfile`

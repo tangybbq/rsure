@@ -74,8 +74,8 @@ impl SureNode {
     /// an associated name.
     pub fn name(&self) -> &str {
         match self {
-            SureNode::File { ref name, .. } => name,
-            SureNode::Enter { ref name, .. } => name,
+            SureNode::File { name, .. } => name,
+            SureNode::Enter { name, .. } => name,
             _ => panic!("Node does not have a name"),
         }
     }
@@ -83,8 +83,8 @@ impl SureNode {
     /// Safely get the name of this node.
     pub fn get_name(&self) -> Option<&str> {
         match self {
-            SureNode::File { ref name, .. } => Some(name),
-            SureNode::Enter { ref name, .. } => Some(name),
+            SureNode::File { name, .. } => Some(name),
+            SureNode::Enter { name, .. } => Some(name),
             _ => None,
         }
     }
@@ -100,8 +100,8 @@ impl SureNode {
     /// Access the nodes attributes.
     pub fn atts(&self) -> Option<&AttMap> {
         match self {
-            SureNode::File { ref atts, .. } => Some(atts),
-            SureNode::Enter { ref atts, .. } => Some(atts),
+            SureNode::File { atts, .. } => Some(atts),
+            SureNode::Enter { atts, .. } => Some(atts),
             _ => None,
         }
     }
@@ -109,8 +109,8 @@ impl SureNode {
     /// Access the nodes attributes mutably.
     pub fn atts_mut(&mut self) -> Option<&mut AttMap> {
         match self {
-            SureNode::File { ref mut atts, .. } => Some(atts),
-            SureNode::Enter { ref mut atts, .. } => Some(atts),
+            SureNode::File { atts, .. } => Some(atts),
+            SureNode::Enter { atts, .. } => Some(atts),
             _ => None,
         }
     }

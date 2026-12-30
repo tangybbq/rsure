@@ -38,27 +38,27 @@ fn sccs() {
     let use_sccs = has_sccs() && env::var("NO_SCCS").is_err();
 
     let tdir = TempDir::new("sccstest").unwrap();
-    let mut gen = Gen::new(tdir.path(), use_sccs).unwrap();
+    let mut generator = Gen::new(tdir.path(), use_sccs).unwrap();
 
     // For debugging, this will cause the directory to not be removed.
     if env::var("KEEPTEMP").is_ok() {
         tdir.into_path();
     }
 
-    gen.new_sccs();
-    gen.new_weave();
-    gen.next_delta();
-    gen.weave_check();
+    generator.new_sccs();
+    generator.new_weave();
+    generator.next_delta();
+    generator.weave_check();
 
     for i in 0..ITERATION_COUNT {
-        gen.shuffle();
-        gen.add_sccs_delta();
-        gen.add_weave_delta(i + 1);
-        gen.next_delta();
+        generator.shuffle();
+        generator.add_sccs_delta();
+        generator.add_weave_delta(i + 1);
+        generator.next_delta();
 
         // Checking with sccs is very slow.  Do we want to do it?
-        // gen.sccs_check();
-        gen.weave_check();
+        // generator.sccs_check();
+        generator.weave_check();
     }
 }
 

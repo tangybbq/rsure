@@ -14,8 +14,6 @@ cargo test                      # both crates
 cargo clippy --all-targets
 ```
 
-- The doctest for `rsure::update` scans the repo and leaves `2sure.dat.gz` in
-  the repo root. Delete it, and don't commit it.
 - Building needs OpenSSL (Homebrew `openssl@3` on macOS) and links the system
   SQLite. Updating a surefile runs the external `diff` command.
 - Weave tests also compare against `sccs` (package `cssc`) if it is installed.

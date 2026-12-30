@@ -56,18 +56,17 @@ mod suretree;
 /// A simple example:
 ///
 /// ```rust
-/// # use std::error::Error;
-/// #
-/// # fn try_main() -> Result<(), Box<Error>> {
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// # let tmp = tempdir::TempDir::new("rsure-doc")?;
+/// # let dir = tmp.path().join("tree");
+/// # std::fs::create_dir(&dir)?;
+/// # let surefile = tmp.path().join("2sure.dat.gz");
+/// # let surefile = surefile.to_str().unwrap();
 /// let mut tags = rsure::StoreTags::new();
 /// tags.insert("name".into(), "sample".into());
-/// let store = rsure::parse_store("2sure.dat.gz")?;
-/// rsure::update(".", &*store, false, &tags)?;
+/// let store = rsure::parse_store(surefile)?;
+/// rsure::update(&dir, &*store, false, &tags)?;
 /// #     Ok(())
-/// # }
-/// #
-/// # fn main() {
-/// #     try_main().unwrap();
 /// # }
 /// ```
 pub fn update<P: AsRef<Path>>(
