@@ -26,10 +26,10 @@ pub trait Store {
     fn load_iter(&self, version: Version) -> Result<Box<dyn Iterator<Item = Result<SureNode>>>>;
 
     /// Create a temporary storage location.
-    fn make_temp(&self) -> Result<Box<dyn TempFile + '_>>;
+    fn make_temp(&self) -> Result<Box<dyn TempFile<'_> + '_>>;
 
     /// Create a writer for a new version.
-    fn make_new(&self, tags: &StoreTags) -> Result<Box<dyn StoreWriter + '_>>;
+    fn make_new(&self, tags: &StoreTags) -> Result<Box<dyn StoreWriter<'_> + '_>>;
 }
 
 /// A TempFile is a temporary storage location that can be written to, and
@@ -116,11 +116,7 @@ pub fn parse_store(text: &str) -> Result<Box<dyn Store>> {
     // If we're given an existing directory, construct a store directly from it.
     // TODO: Look in the directory to see what might be there.
     if p.is_dir() {
-        return Ok(Box::new(WeaveStore::new(
-            p.to_path_buf(),
-            "2sure",
-            Compression::Gzip,
-        )));
+        return Ok(Box::new(WeaveStore::new(p, "2sure", Compression::Gzip)));
     }
 
     // Otherwise, try to get the parent.  If it seems to be empty, use the current directory as the

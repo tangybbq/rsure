@@ -7,7 +7,6 @@ use std::{
     cell::RefCell,
     fs::File,
     io::{BufRead, BufReader, Lines, Read},
-    mem,
     rc::Rc,
 };
 
@@ -119,7 +118,7 @@ impl<S: Sink, B: BufRead> Parser<S, B> {
     /// always be the same as the passed in lineno, or Err if there is an error.
     pub fn parse_to(&mut self, lineno: usize) -> Result<usize> {
         // Handle any pending input line.  Pending lines only happen while keeping.
-        if let Some(text) = mem::replace(&mut self.pending, None) {
+        if let Some(text) = self.pending.take() {
             self.sink.borrow_mut().plain(&text, true)?;
         }
 

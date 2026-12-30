@@ -54,7 +54,7 @@ impl Store for WeaveStore {
         Ok(Box::new(WeaveIter::new(&self.naming, last)?))
     }
 
-    fn make_temp(&self) -> Result<Box<dyn TempFile + '_>> {
+    fn make_temp(&self) -> Result<Box<dyn TempFile<'_> + '_>> {
         // TODO: Fixup naming to allow uncompressed writes.
         let (path, file) = self.naming.temp_file()?;
         let cpath = path.clone();
@@ -66,7 +66,7 @@ impl Store for WeaveStore {
         }))
     }
 
-    fn make_new(&self, tags: &StoreTags) -> Result<Box<dyn StoreWriter + '_>> {
+    fn make_new(&self, tags: &StoreTags) -> Result<Box<dyn StoreWriter<'_> + '_>> {
         let itags = tags.iter().map(|(k, v)| (k.as_ref(), v.as_ref()));
         match weave::get_last_delta(&self.naming) {
             Ok(base) => {

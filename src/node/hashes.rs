@@ -41,7 +41,7 @@ pub struct HashMerger<S> {
 }
 
 impl<'a, S: Source> HashUpdater<'a, S> {
-    pub fn new(source: S, store: &dyn Store) -> HashUpdater<S> {
+    pub fn new(source: S, store: &dyn Store) -> HashUpdater<'_, S> {
         HashUpdater { source, store }
     }
 
@@ -95,7 +95,7 @@ impl<'a, S: Source> HashUpdater<'a, S> {
         while let Some(info) = rx.recv()? {
             trans.execute(
                 "INSERT INTO hashes (id, hash) VALUES (?1, ?2)",
-                &[&info.id as &dyn ToSql, &info.hash as &dyn ToSql],
+                [&info.id as &dyn ToSql, &info.hash as &dyn ToSql],
             )?;
         }
         trans.commit()?;
@@ -170,7 +170,7 @@ impl<'a, S: Source> HashUpdater<'a, S> {
                 trans
                     .execute(
                         "INSERT INTO hashes (id, hash) VALUES (?1, ?2)",
-                        &[&info.id as &dyn ToSql, &info.hash as &dyn ToSql],
+                        [&info.id as &dyn ToSql, &info.hash as &dyn ToSql],
                     )
                     .unwrap();
             }
@@ -254,28 +254,16 @@ impl<S: Source> HashMerger<S> {
         for entry in self.source.iter()? {
             let mut entry = entry?;
             if entry.needs_hash() {
-                let hnode = loop {
-                    match hash_iter.peek() {
-                        Some(Ok(hnode)) => {
-                            match count.cmp(&hnode.id) {
-                                Ordering::Equal => {
-                                    let node = hash_iter.next().unwrap()?;
-                                    break Some(node);
-                                }
-                                Ordering::Less => {
-                                    // Node not present in hash, means we
-                                    // weren't able to compute a hash of the
-                                    // file.
-                                    break None;
-                                }
-                                _ => panic!("Out of sequence hash"),
-                            }
-                        }
-                        Some(Err(e)) => {
-                            return Err(Error::WrappedSql(format!("{:?}", e)));
-                        }
-                        None => break None,
-                    }
+                let hnode = match hash_iter.peek() {
+                    Some(Ok(hnode)) => match count.cmp(&hnode.id) {
+                        Ordering::Equal => Some(hash_iter.next().unwrap()?),
+                        // Node not present in hash, means we weren't able to
+                        // compute a hash of the file.
+                        Ordering::Less => None,
+                        Ordering::Greater => panic!("Out of sequence hash"),
+                    },
+                    Some(Err(e)) => return Err(Error::WrappedSql(format!("{:?}", e))),
+                    None => None,
                 };
 
                 if let Some(HashInfo { hash, .. }) = &hnode {
@@ -497,7 +485,7 @@ where
             (false, false) => {
                 // We are still visiting directories.  Assume it is well
                 // formed, and we are only going to see Enter nodes.
-                match self.left.name().cmp(&self.right.name()) {
+                match self.left.name().cmp(self.right.name()) {
                     Ordering::Equal => {
                         // This is the same directory, descend it.
                         self.state.push(CombineState::SameDirs);
@@ -562,7 +550,7 @@ where
                 self.state.push(CombineState::SameFiles);
 
                 // Two names within a directory.
-                match self.left.name().cmp(&self.right.name()) {
+                match self.left.name().cmp(self.right.name()) {
                     Ordering::Equal => {
                         let left = self.next_left()?;
                         let mut right = self.next_right()?;

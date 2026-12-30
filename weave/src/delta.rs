@@ -5,7 +5,6 @@ use std::{
     collections::BTreeMap,
     fs::{remove_file, rename},
     io::{self, BufRead, BufReader, BufWriter, Write},
-    mem::replace,
     path::PathBuf,
     process::{Command, Stdio},
 };
@@ -42,7 +41,11 @@ impl<'n> DeltaWriter<'n> {
     /// Construct a writer for a new delta.  The naming convention and the tags set where the names
     /// will be written, and what tags will be associated with the convention.  The `base` is the
     /// existing delta that the change should be based on.
-    pub fn new<'a, 'b, I>(nc: &dyn NamingConvention, tags: I, base: usize) -> Result<DeltaWriter>
+    pub fn new<'a, 'b, I>(
+        nc: &dyn NamingConvention,
+        tags: I,
+        base: usize,
+    ) -> Result<DeltaWriter<'_>>
     where
         I: Iterator<Item = (&'a str, &'b str)>,
     {
@@ -62,13 +65,10 @@ impl<'n> DeltaWriter<'n> {
         let mut header = {
             let mut parser = PullParser::new(nc, base)?;
             for node in &mut parser {
-                match node? {
-                    Entry::Plain { text, keep } => {
-                        if keep {
-                            writeln!(base_file, "{}", text)?;
-                        }
+                if let Entry::Plain { text, keep } = node? {
+                    if keep {
+                        writeln!(base_file, "{}", text)?;
                     }
-                    _ => (),
                 }
             }
             parser.into_header()
@@ -94,7 +94,7 @@ impl<'n> DeltaWriter<'n> {
 
     pub fn close(mut self) -> Result<()> {
         // Close the temporary file, getting its name.
-        let temp = replace(&mut self.temp, None);
+        let temp = self.temp.take();
         let temp_name = match temp {
             Some(mut wi) => {
                 wi.writer.flush()?;
@@ -232,21 +232,6 @@ impl<'n> Write for DeltaWriter<'n> {
             .expect("Attempt to flush DeltaWriter that is closed")
             .writer
             .flush()
-    }
-}
-
-struct RevWriter<W: Write> {
-    dest: BufWriter<W>,
-}
-
-impl<W: Write> Sink for RevWriter<W> {
-    fn plain(&mut self, text: &str, keep: bool) -> Result<()> {
-        if !keep {
-            return Ok(());
-        }
-
-        writeln!(&mut self.dest, "{}", text)?;
-        Ok(())
     }
 }
 

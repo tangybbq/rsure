@@ -181,8 +181,8 @@ impl<W: Write> NodeWriter<W> {
 
     pub fn write_node(&mut self, node: &SureNode) -> Result<()> {
         match node {
-            SureNode::Enter { name, atts } => header(&mut self.writer, 'd', &name, &atts)?,
-            SureNode::File { name, atts } => header(&mut self.writer, 'f', &name, &atts)?,
+            SureNode::Enter { name, atts } => header(&mut self.writer, 'd', name, atts)?,
+            SureNode::File { name, atts } => header(&mut self.writer, 'f', name, atts)?,
             SureNode::Sep => writeln!(&mut self.writer, "-")?,
             SureNode::Leave => writeln!(&mut self.writer, "u")?,
         }

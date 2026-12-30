@@ -90,7 +90,7 @@ pub fn update<P: AsRef<Path>>(
 
         let latest = store.load_iter(Version::Latest)?;
 
-        let tmp = {
+        {
             let mut tmp = store.make_temp()?;
             let loader = Loader(&*scan_temp);
             let combiner = HashCombiner::new(latest, loader.iter()?)?.inspect(|node| {
@@ -103,9 +103,7 @@ pub fn update<P: AsRef<Path>>(
             });
             node::save_to(&mut tmp, combiner)?;
             tmp
-        };
-
-        tmp
+        }
     } else {
         let mut tmp = store.make_temp()?;
         let src = fs::scan_fs(dir)?.inspect(|node| {

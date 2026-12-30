@@ -295,7 +295,7 @@ where
                 if !buf.is_empty() {
                     buf.push(',');
                 }
-                buf.push_str(&d);
+                buf.push_str(d);
             }
             println!("  [{:<20}] {:?}", buf, dir);
         }

@@ -4,7 +4,6 @@ use std::{
     collections::BTreeMap,
     fs::rename,
     io::{self, Write},
-    mem::replace,
 };
 
 #[allow(unused)]
@@ -20,7 +19,7 @@ pub struct NewWeave<'n> {
 }
 
 impl<'n> NewWeave<'n> {
-    pub fn new<'a, 'b, I>(nc: &dyn NamingConvention, tags: I) -> Result<NewWeave>
+    pub fn new<'a, 'b, I>(nc: &dyn NamingConvention, tags: I) -> Result<NewWeave<'_>>
     where
         I: Iterator<Item = (&'a str, &'b str)>,
     {
@@ -42,7 +41,7 @@ impl<'n> NewWeave<'n> {
     }
 
     pub fn close(mut self) -> Result<()> {
-        let temp = replace(&mut self.temp, None);
+        let temp = self.temp.take();
         let name = match temp {
             Some(mut wi) => {
                 writeln!(&mut wi.writer, "\x01E 1")?;

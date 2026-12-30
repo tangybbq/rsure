@@ -94,7 +94,7 @@ fn main() -> Result<()> {
             let old_tree = store.load_iter(Version::Prior)?;
             let new_tree = store.load_iter(Version::Latest)?;
             println!("signoff {}", opt.file);
-            rsure::compare_trees(old_tree, new_tree, &Path::new(&opt.dir), &ignore)?;
+            rsure::compare_trees(old_tree, new_tree, Path::new(&opt.dir), &ignore)?;
         }
         Command::Show => {
             println!("show {}", opt.file);
@@ -122,7 +122,7 @@ fn run_check(store: &dyn Store, opt: &Opt, latest: Version, ignore: &[&str]) -> 
     let old_tree = store.load_iter(latest)?;
     let new_tree = tstore.load_iter(Version::Latest)?;
     println!("Check {}", opt.file);
-    rsure::compare_trees(old_tree, new_tree, &Path::new(&opt.dir), ignore)?;
+    rsure::compare_trees(old_tree, new_tree, Path::new(&opt.dir), ignore)?;
     Ok(())
 }
 
@@ -134,7 +134,7 @@ where
 {
     match tags {
         None => BTreeMap::new(),
-        Some(tags) => tags.map(|x| decode_tag(x)).collect(),
+        Some(tags) => tags.map(decode_tag).collect(),
     }
 }
 
