@@ -61,14 +61,24 @@ from reading the code.
 - [ ] **Quick check**: `check --no-hash` compares permissions, ownership, size,
   times and other metadata without reading file contents. The report must say
   that contents were not verified, and not list every hash as missing.
+- [ ] **Compare two surefiles**: `rsure compare SOURCE DEST`, reading no files
+  from either tree. The destination runs `rsure update`, which hashes only new or
+  changed files, and then compares its surefile with the source's.
+  - Default to the latest revision of each, with a way to pick others.
+  - Print the directory, revision name and scan time of both sides.
+  - Share options, report format and exit status with `check`.
+  - Report files with no hash on either side as unverified.
+  - Document the limit: `update` trusts `ino` and `ctime`, so it cannot see data
+    that went bad on disk after it was hashed. The destination still needs an
+    occasional full `scan`.
 - [ ] **Choosing what to compare.** `--ignore` already takes exact attribute
   names. Add groups (`owner`, `perm`, `times`, `xattr`), wildcards for xattr
-  names, and `--only` as the opposite, all for both `check` and `signoff`.
+  names, and `--only` as the opposite, all for `check`, `signoff` and `compare`.
 - [ ] **Show old and new values**, with modes in octal and names unescaped.
 - [ ] **Summary** at the end: counts per kind of difference, plus files that
   could not be verified.
 - [ ] **Collapse repetition.** When a whole subtree differs in the same way, such
-  as `uid 501 -> 502`, print one line with a count. `--verbose` lists them all.
+  as `uid 501 -> 502`, print one line with a count. `--verbose` lists all.
 - [ ] **Machine-readable output** (JSON lines) for filtering large results.
 
 Ignored or collapsed differences still get counted in the summary, so a short
@@ -110,10 +120,21 @@ directory mtime reported no differences at all.
 
 ## 6. Snapshot the Mac and verify a backup
 
-- [ ] Never hash cloud-only files (`SF_DATALESS`), since reading one downloads
-  it. Record them as not hashed.
+- [ ] **Leave atimes alone** by calling `setiopolicy_np` at startup with
+  `IOPOL_TYPE_VFS_ATIME_UPDATES` off, for the whole process. In a test on APFS,
+  reading a file or listing a directory updated an atime older than its mtime by
+  default, and did not with the policy set. Small, and can be done early.
+- [ ] Never hash cloud-only files (`SF_DATALESS`), since reading one can download
+  it. Record them as not hashed, and also turn off
+  `IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES` as a safeguard.
 - [ ] Document Full Disk Access, and end with a count of unreadable paths.
-- [ ] Try scanning a mounted APFS snapshot, so files don't change mid-scan.
+- [ ] **Optional: scan a temporary APFS snapshot**, so files don't change
+  mid-scan. Try it first as a wrapper script: `tmutil localsnapshot`,
+  `mount_apfs -s`, update, unmount, delete only the snapshot it created. Check
+  what privileges it needs, that it cleans up after a failure, and that `ino` and
+  `ctime` match the live volume so hashes are still reused.
+- [ ] Warn when a volume is mounted `noowners`, as external disks often are,
+  since the uid and gid it reports are not meaningful.
 - [ ] Start with the home directory. For `/`, first check that the data volume
   isn't walked twice through `/System/Volumes/Data`: `stat` gives both the same
   device number here, so the one-filesystem rule may not prevent it.
