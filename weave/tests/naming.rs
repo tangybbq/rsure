@@ -1,7 +1,5 @@
 // Test the naming convention code.
 
-extern crate weave;
-
 use std::path::Path;
 
 use weave::{Compression, NamingConvention, SimpleNaming};

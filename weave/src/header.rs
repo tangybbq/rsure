@@ -3,7 +3,7 @@
 //! The information about each weave file is stored in a header, as the first line of the file.
 
 use chrono::{DateTime, Utc};
-use serde_derive::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, io::Write};
 
 use crate::{Error, Result};

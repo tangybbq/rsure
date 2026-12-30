@@ -26,19 +26,18 @@ exclude = [
 chrono = "0.4"
 clap = { version = "4", features = ["derive"] }
 crossbeam-channel = "0.5"
-data-encoding = "2.1.1"
-flate2 = "1.0"
-libc = "0.2.11"
-log = "0.4.6"  # 0.4.6 needed to fix problem with named macro imports.
-rusqlite = "0.26"
+data-encoding = "2"
+flate2 = "1"
+libc = "0.2"
+log = "0.4"
+rusqlite = "0.40"
 sha1 = "0.11"
 tempfile = "3.20"
-thiserror = "1.0"
+thiserror = "2"
 weave = { path = "weave", version = "0.4.0-dev" }
-zstd = "0.10"
+zstd = "0.14"
 
-# This will go away
-env_logger = "0.9"
+env_logger = "0.11"
 
 [[bin]]
 name = "rsure"

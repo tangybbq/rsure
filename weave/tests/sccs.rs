@@ -2,13 +2,10 @@
 ///
 /// The weave algorithm used comes from the the SCCS program.  This can be installed on most Linux
 /// distros by installing the package "cssc".
-extern crate env_logger;
 #[macro_use]
 extern crate log;
-extern crate rand;
-extern crate weave;
 
-use rand::{Rng, SeedableRng, rngs::StdRng};
+use rand::{RngExt, SeedableRng, rngs::StdRng};
 use std::collections::BTreeMap;
 use std::env;
 use std::fs::{File, remove_file};
@@ -114,8 +111,8 @@ impl Gen {
     /// Perform a somewhat random modification of the data.  Choose some range of the numbers and
     /// reverse them.
     fn shuffle(&mut self) {
-        let a = self.rand.gen_range(0..self.nums.len());
-        let b = self.rand.gen_range(0..self.nums.len());
+        let a = self.rand.random_range(0..self.nums.len());
+        let b = self.rand.random_range(0..self.nums.len());
 
         let (a, b) = if a <= b { (a, b) } else { (b, a) };
         self.nums[a..b].reverse();
