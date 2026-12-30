@@ -1,8 +1,9 @@
 //! Computing hashes for files.
 
 use crate::Result;
-use openssl::hash::{DigestBytes, Hasher, MessageDigest};
-use std::io::{Read, Write};
+use sha1::{Digest, Sha1};
+use std::io::Read;
+
 #[derive(Debug)]
 pub struct Estimate {
     pub files: u64,
@@ -10,8 +11,8 @@ pub struct Estimate {
 }
 
 // TODO: Reuse buffer and hasher for a given thread.
-pub(crate) fn hash_file<R: Read>(rd: &mut R) -> Result<DigestBytes> {
-    let mut h = Hasher::new(MessageDigest::sha1())?;
+pub(crate) fn hash_file<R: Read>(rd: &mut R) -> Result<Vec<u8>> {
+    let mut h = Sha1::new();
     let mut buf = vec![0u8; 8192];
 
     loop {
@@ -20,9 +21,9 @@ pub(crate) fn hash_file<R: Read>(rd: &mut R) -> Result<DigestBytes> {
             break;
         }
 
-        h.write_all(&buf[0..count])?;
+        h.update(&buf[0..count]);
     }
-    Ok(h.finish()?)
+    Ok(h.finalize().to_vec())
 }
 
 pub(crate) use self::atime_impl::noatime_open;

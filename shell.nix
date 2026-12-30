@@ -24,7 +24,6 @@ let
 in
 pkgs.mkShell {
   nativeBuildInputs = [
-    pkgs.openssl.dev
     pkgs.pkgconfig
     pkgs.sqlite.dev
 

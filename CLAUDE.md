@@ -14,8 +14,8 @@ cargo test                      # both crates
 cargo clippy --all-targets
 ```
 
-- Building needs OpenSSL (Homebrew `openssl@3` on macOS) and links the system
-  SQLite. Updating a surefile runs the external `diff` command.
+- Building links the system SQLite. Updating a surefile runs the external `diff`
+  command.
 - Weave tests also compare against `sccs` (package `cssc`) if it is installed.
   `NO_SCCS=1` turns that off.
 

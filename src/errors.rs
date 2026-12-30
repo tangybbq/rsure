@@ -12,8 +12,6 @@ pub enum Error {
     #[error("I/O Error {0:?}")]
     Io(#[from] std::io::Error),
 
-    #[error("OpenSSL error: {0:?}")]
-    OpenSsl(#[from] openssl::error::ErrorStack),
     #[error("Int parse error: {0:?}")]
     IntParse(#[from] std::num::ParseIntError),
 

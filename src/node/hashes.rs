@@ -65,12 +65,8 @@ impl<'a, S: Source> HashUpdater<'a, S> {
                     let path = entry.path.unwrap();
                     match noatime_open(&path) {
                         Ok(mut fd) => match hash_file(&mut fd) {
-                            Ok(ref h) => {
-                                tx.send(Some(HashInfo {
-                                    id: count,
-                                    hash: h.as_ref().to_owned(),
-                                }))
-                                .unwrap();
+                            Ok(hash) => {
+                                tx.send(Some(HashInfo { id: count, hash })).unwrap();
                             }
                             Err(e) => {
                                 error!("Unable to hash file: '{:?}' ({})", path, e);
@@ -213,13 +209,8 @@ impl<'a, S: Source> HashUpdater<'a, S> {
 fn hash_one_file(work: &HashWork, sender: &Sender<HashInfo>, meter: &Arc<Mutex<Progress>>) {
     match noatime_open(&work.path) {
         Ok(mut fd) => match hash_file(&mut fd) {
-            Ok(ref h) => {
-                sender
-                    .send(HashInfo {
-                        id: work.id,
-                        hash: h.as_ref().to_owned(),
-                    })
-                    .unwrap();
+            Ok(hash) => {
+                sender.send(HashInfo { id: work.id, hash }).unwrap();
             }
             Err(e) => {
                 error!("Unable to hash file: '{:?}' ({})", work.path, e);
