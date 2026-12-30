@@ -56,16 +56,39 @@ from reading the code.
   truncated surefile that looks successful.
 - [ ] **Malformed surefiles panic** instead of returning an error.
 
-## 3. macOS metadata
+## 3. Check options and reports
+
+- [ ] **Quick check**: `check --no-hash` compares permissions, ownership, size,
+  times and other metadata without reading file contents. The report must say
+  that contents were not verified, and not list every hash as missing.
+- [ ] **Choosing what to compare.** `--ignore` already takes exact attribute
+  names. Add groups (`owner`, `perm`, `times`, `xattr`), wildcards for xattr
+  names, and `--only` as the opposite, all for both `check` and `signoff`.
+- [ ] **Show old and new values**, with modes in octal and names unescaped.
+- [ ] **Summary** at the end: counts per kind of difference, plus files that
+  could not be verified.
+- [ ] **Collapse repetition.** When a whole subtree differs in the same way, such
+  as `uid 501 -> 502`, print one line with a count. `--verbose` lists them all.
+- [ ] **Machine-readable output** (JSON lines) for filtering large results.
+
+Ignored or collapsed differences still get counted in the summary, so a short
+report can't be mistaken for a clean one.
+
+## 4. macOS metadata
 
 A test changing an xattr, resource fork, file flag, ACL, sub-second mtime and
 directory mtime reported no differences at all.
 
 - [ ] **Extended attributes**, on files, directories and symlinks, without
-  following links. Store one attribute per xattr, with an escaped name and a
-  hash of the value, so a report can say which one changed.
+  following links. Store one attribute per xattr, so a report can say which one
+  changed. Values whose escaped form is at most 64 characters go in directly;
+  larger ones are stored as size and hash. Mark which form was used.
+- [ ] Hash large values in the parallel hashing pass, and reuse the hash on
+  update when `ino` and `ctime` match. A quick check compares only their size.
 - [ ] **Resource forks** need no separate work: macOS exposes them as the xattr
-  `com.apple.ResourceFork`. They are rare but still present in `/Applications`.
+  `com.apple.ResourceFork`. They are rare but can be large: a partial scan of
+  `/Applications` found 7, up to 1.5 MiB, and `/Library` had 8, up to 0.9 MiB.
+  About 80% of all xattrs seen were 64 bytes or less.
 - [ ] **Default ignore list** for xattrs the system manages. Start with
   `com.apple.provenance`, which was by far the most common in `/Applications`,
   then test `quarantine`, `macl` and `lastuseddate` against a real restore.
@@ -77,7 +100,7 @@ directory mtime reported no differences at all.
 - [ ] Record what each scan captured as a tag on the revision, so an older
   surefile gives one notice rather than a difference on every file.
 
-## 4. Exclusions
+## 5. Exclusions
 
 - [ ] `--exclude PATTERN` and `--exclude-from FILE`, with gitignore-style rules.
 - [ ] Store the rules with the revision, so `check` applies the same ones.
@@ -85,7 +108,7 @@ directory mtime reported no differences at all.
 - [ ] A macOS preset: caches, Trash, Spotlight and FSEvents data.
 - [ ] Consider honoring Time Machine's exclusion xattr and `CACHEDIR.TAG`.
 
-## 5. Snapshot the Mac and verify a backup
+## 6. Snapshot the Mac and verify a backup
 
 - [ ] Never hash cloud-only files (`SF_DATALESS`), since reading one downloads
   it. Record them as not hashed.
