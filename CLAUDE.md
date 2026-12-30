@@ -10,16 +10,12 @@ See `PLAN.md` for current work and known bugs.
 
 ```shell
 cargo build --release           # debug builds hash slowly
-cargo test                      # root crate only
-(cd weave && cargo test)        # weave has its own tests; run both
+cargo test                      # both crates
 cargo clippy --all-targets
 ```
 
-- There is no `[workspace]`, so root commands never run weave's tests, even
-  with `--workspace`. Weave builds into its own `weave/target`.
 - The doctest for `rsure::update` scans the repo and leaves `2sure.dat.gz` in
   the repo root. Delete it, and don't commit it.
-- `benches/hash.rs` needs nightly and uses removed APIs. It does not build.
 - Building needs OpenSSL (Homebrew `openssl@3` on macOS) and links the system
   SQLite. Updating a surefile runs the external `diff` command.
 - Weave tests also compare against `sccs` (package `cssc`) if it is installed.
@@ -46,7 +42,6 @@ Global options (`-d`, `-f`, `--tag`, `-v`) go before the subcommand.
 - `src/store.rs`, `src/store/weave.rs`: `Store` trait and its only implementation.
 - `weave/`: separately published crate storing many revisions in one file,
   SCCS style.
-- `naming/`: older standalone crate that nothing here uses.
 
 ## How it works
 

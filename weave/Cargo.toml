@@ -27,7 +27,3 @@ zstd = "0.10"
 env_logger = "0.9"
 rand = "0.8"
 tempdir = "0.3"
-
-# Optimize the tests so they don't take too long
-[profile.test]
-opt-level = 3

@@ -3,7 +3,7 @@
 Goal: snapshot a Mac, then verify a backup or restore of it, and be able to
 trust a clean result.
 
-Status: nothing started. Findings are from 2026-12-30, on macOS with Rust 1.100.
+Status: phase 1 in progress. Findings are from 2026-12-30, on macOS with Rust 1.100.
 
 ## 1. Rust 2024 edition
 
@@ -11,8 +11,8 @@ A trial migration of both crates with `cargo fix --edition` compiled, and all
 unit and integration tests passed. The one failure was the `update` doctest,
 which needs `Box<dyn Error>`.
 
-- [ ] Add a `[workspace]` with `weave`, so one command tests everything.
-- [ ] Remove `naming/` (unused) and `benches/hash.rs` (does not build).
+- [x] Add a `[workspace]` with `weave`, so one command tests everything.
+- [x] Remove `naming/` (unused) and `benches/hash.rs` (did not build).
 - [ ] Move to edition 2024 and set `rust-version`.
 - [ ] Run rustfmt as its own commit, then clear the clippy errors and warnings.
 - [ ] Replace old dependencies:
