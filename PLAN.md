@@ -34,17 +34,30 @@ coverage.
 - [ ] Add end-to-end tests: scan, change something, check, update, signoff.
 - [ ] Add unit tests for `HashCombiner`, format round trips and odd filenames.
 
-Bugs to fix, each with a test. The first six were reproduced; the last two come
-from reading the code.
+Bugs to fix, each with a test. All were reproduced except the last two, which
+come from reading the code.
 
 - [ ] **Sort order mismatch.** Files are sorted by raw name but compared by
   escaped name. With `a b` and `a-b`, deleting `a b` also reports `a-b` as both
-  added and deleted. `update` uses the same comparison, so it can lose hashes.
+  added and deleted. `update` uses the same comparison, and needlessly rehashed
+  the unchanged file in the same test. Cover `a b` with `a!b` as well.
   Existing surefiles are in raw order, so compare unescaped names.
+- [ ] **`update` can keep a stale hash.** `ctime` is stored in whole seconds, so
+  a file rewritten in the same second as its last scan looks unchanged. Later
+  updates keep the wrong hash too, until the file changes again.
+  - Store the nanoseconds as a separate attribute, so older surefiles still work.
+  - When either side lacks them, don't reuse a hash whose `ctime` is in or after
+    the second the earlier scan started.
+  - Snapshots don't remove this: a file can change just after the snapshot, in
+    the same second as its recorded `ctime`.
 - [ ] **`check` always exits 0**, even when a hash differs.
 - [ ] **Unreadable files are not reported as unverified.** Two unreadable files
   gave open errors during the scan, but one generic `Missing attribute: sha1`
   in the report. List each file, and exit nonzero.
+- [ ] **Unreadable directories look empty.** Only the log says otherwise. If one is
+  unreadable in both scans, `check` reports nothing. If only in the second, its
+  contents show as deleted. Mark the directory in the surefile, and report it
+  as unverified. Do the same for entries that can't be listed or statted.
 - [ ] **Added or removed attributes are reported once per run**, with no
   filename. This must be fixed before adding xattrs.
 - [ ] **`=` in the `-d` path breaks hashing.** The path is unescaped although it
