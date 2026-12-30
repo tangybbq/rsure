@@ -1,6 +1,6 @@
 //! Weave parsing
 
-use crate::{header::Header, Error, NamingConvention, Compression, Result};
+use crate::{Compression, Error, NamingConvention, Result, header::Header};
 use flate2::read::GzDecoder;
 use log::info;
 use std::{
@@ -84,9 +84,7 @@ impl<S: Sink> Parser<S, BufReader<Box<dyn Read>>> {
         delta: usize,
     ) -> Result<Parser<S, BufReader<Box<dyn Read>>>> {
         let rd = match naming.compression() {
-            Compression::Plain => {
-                Box::new(File::open(naming.main_file())?) as Box<dyn Read>
-            }
+            Compression::Plain => Box::new(File::open(naming.main_file())?) as Box<dyn Read>,
             Compression::Gzip => {
                 let fd = File::open(naming.main_file())?;
                 Box::new(GzDecoder::new(fd)) as Box<dyn Read>
@@ -105,11 +103,7 @@ impl<S: Sink, B: BufRead> Parser<S, B> {
     /// Construct a new Parser, reading from the given Reader, giving records to the given Sink,
     /// and aiming for the specified `delta`.  This is not the intended constructor, normal users
     /// should use `new`.  (This is public, for testing).
-    pub fn new_raw(
-        source: Lines<B>,
-        sink: Rc<RefCell<S>>,
-        delta: usize,
-    ) -> Result<Parser<S, B>> {
+    pub fn new_raw(source: Lines<B>, sink: Rc<RefCell<S>>, delta: usize) -> Result<Parser<S, B>> {
         let pull = PullParser::new_raw(source, delta)?;
         Ok(Parser {
             pull,
@@ -163,7 +157,6 @@ impl<S: Sink, B: BufRead> Parser<S, B> {
             }
         }
     }
-
 
     /// Get the header read from this weave file.
     pub fn get_header(&self) -> &Header {
@@ -235,9 +228,7 @@ impl PullParser<BufReader<Box<dyn Read>>> {
         delta: usize,
     ) -> Result<PullParser<BufReader<Box<dyn Read>>>> {
         let rd = match naming.compression() {
-            Compression::Plain => {
-                Box::new(File::open(naming.main_file())?) as Box<dyn Read>
-            }
+            Compression::Plain => Box::new(File::open(naming.main_file())?) as Box<dyn Read>,
             Compression::Gzip => {
                 let fd = File::open(naming.main_file())?;
                 Box::new(GzDecoder::new(fd)) as Box<dyn Read>

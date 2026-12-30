@@ -1,6 +1,6 @@
 //! Compare two iterator-based trees.
 
-use crate::{node::SureNode, Error, Result};
+use crate::{Error, Result, node::SureNode};
 use log::error;
 use std::{collections::HashSet, path::Path};
 

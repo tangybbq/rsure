@@ -10,7 +10,9 @@ use std::{
     process::{Command, Stdio},
 };
 
-use crate::{header::Header, Entry, Error, NamingConvention, Parser, PullParser, Result, Sink, WriterInfo};
+use crate::{
+    Entry, Error, NamingConvention, Parser, PullParser, Result, Sink, WriterInfo, header::Header,
+};
 
 /// A DeltaWriter is used to write a new delta.  Data should be written to the writer, and then the
 /// `close` method called to update the weave file with the new delta.

@@ -42,12 +42,13 @@ pub trait NamingConvention {
     fn new_temp(&self) -> Result<WriterInfo> {
         let (name, file) = self.temp_file()?;
         let writer = match self.compression() {
-            Compression::Plain =>
-                Box::new(BufWriter::new(file)) as Box<dyn Write>,
-            Compression::Gzip =>
-                Box::new(GzEncoder::new(file, flate2::Compression::default())) as Box<dyn Write>,
-            Compression::Zstd =>
-                Box::new(zstd::Encoder::new(file, 3)?.auto_finish()) as Box<dyn Write>,
+            Compression::Plain => Box::new(BufWriter::new(file)) as Box<dyn Write>,
+            Compression::Gzip => {
+                Box::new(GzEncoder::new(file, flate2::Compression::default())) as Box<dyn Write>
+            }
+            Compression::Zstd => {
+                Box::new(zstd::Encoder::new(file, 3)?.auto_finish()) as Box<dyn Write>
+            }
         };
         Ok(WriterInfo { name, writer })
     }
@@ -78,7 +79,12 @@ pub struct SimpleNaming {
 }
 
 impl SimpleNaming {
-    pub fn new<P: AsRef<Path>>(path: P, base: &str, ext: &str, compression: Compression) -> SimpleNaming {
+    pub fn new<P: AsRef<Path>>(
+        path: P,
+        base: &str,
+        ext: &str,
+        compression: Compression,
+    ) -> SimpleNaming {
         SimpleNaming {
             path: path.as_ref().to_path_buf(),
             base: base.to_string(),

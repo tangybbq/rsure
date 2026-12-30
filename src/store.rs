@@ -11,8 +11,8 @@ use std::{
 
 mod weave;
 
-pub use self::weave::WeaveStore;
 use self::weave::Compression;
+pub use self::weave::WeaveStore;
 
 /// Tags are just key/value pairs.  Both key and value should be printable strings.
 pub type StoreTags = BTreeMap<String, String>;
@@ -116,7 +116,11 @@ pub fn parse_store(text: &str) -> Result<Box<dyn Store>> {
     // If we're given an existing directory, construct a store directly from it.
     // TODO: Look in the directory to see what might be there.
     if p.is_dir() {
-        return Ok(Box::new(WeaveStore::new(p.to_path_buf(), "2sure", Compression::Gzip)));
+        return Ok(Box::new(WeaveStore::new(
+            p.to_path_buf(),
+            "2sure",
+            Compression::Gzip,
+        )));
     }
 
     // Otherwise, try to get the parent.  If it seems to be empty, use the current directory as the

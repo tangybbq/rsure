@@ -1,12 +1,12 @@
 /// Sure tree scanning from the filesystem.
 use crate::{
-    escape::Escape, node::SureNode, progress::ScanProgress, surefs::encode_atts, suretree::AttMap,
-    Error, Result,
+    Error, Result, escape::Escape, node::SureNode, progress::ScanProgress, surefs::encode_atts,
+    suretree::AttMap,
 };
 use log::error;
 use std::{
     collections::VecDeque,
-    fs::{self, symlink_metadata, Metadata},
+    fs::{self, Metadata, symlink_metadata},
     os::unix::prelude::*,
     path::{Path, PathBuf},
 };

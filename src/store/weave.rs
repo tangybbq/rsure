@@ -1,11 +1,10 @@
 //! SCCS-style delta weave stores.
 
 use crate::{
-    node,
+    Error, Result, SureNode, node,
     store::{
         Store, StoreTags, StoreVersion, StoreWriter, TempCleaner, TempFile, TempLoader, Version,
     },
-    Error, Result, SureNode,
 };
 use std::{
     env,
@@ -13,10 +12,8 @@ use std::{
     io::{self, BufRead, BufReader, BufWriter, Write},
     path::{Path, PathBuf},
 };
-use weave::{
-    self, DeltaWriter, NamingConvention, NewWeave, PullParser, SimpleNaming,
-};
 pub use weave::Compression;
+use weave::{self, DeltaWriter, NamingConvention, NewWeave, PullParser, SimpleNaming};
 
 pub struct WeaveStore {
     naming: SimpleNaming,

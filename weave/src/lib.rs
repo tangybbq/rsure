@@ -41,9 +41,9 @@ pub use crate::{
     delta::DeltaWriter,
     errors::{Error, Result},
     header::{DeltaInfo, Header},
+    naming::Compression,
     naming::NamingConvention,
     naming::SimpleNaming,
-    naming::Compression,
     newweave::NewWeave,
     parse::{Entry, Parser, PullParser, Sink},
 };

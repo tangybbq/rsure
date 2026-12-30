@@ -25,12 +25,12 @@ pub use crate::{
     errors::{Error, Result},
     hashes::Estimate,
     node::{
-        compare_trees, fs, load_from, HashCombiner, HashUpdater, NodeWriter, ReadIterator, Source,
-        SureNode,
+        HashCombiner, HashUpdater, NodeWriter, ReadIterator, Source, SureNode, compare_trees, fs,
+        load_from,
     },
-    progress::{log_init, Progress},
+    progress::{Progress, log_init},
     show::show_tree,
-    store::{parse_store, Store, StoreTags, StoreVersion, TempLoader, Version},
+    store::{Store, StoreTags, StoreVersion, TempLoader, Version, parse_store},
     suretree::AttMap,
 };
 

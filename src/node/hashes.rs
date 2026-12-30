@@ -1,22 +1,22 @@
 //! Hash updates for node-based sure file.
 
 use crate::{
-    hashes::{hash_file, noatime_open, Estimate},
-    node::{into_tracker, NodeWriter, SureNode},
+    Error, Result,
+    hashes::{Estimate, hash_file, noatime_open},
+    node::{NodeWriter, SureNode, into_tracker},
     progress::Progress,
     store::{Store, TempCleaner},
-    Error, Result,
 };
-use crossbeam::channel::{bounded, Sender};
+use crossbeam::channel::{Sender, bounded};
 use data_encoding::HEXLOWER;
 use log::{debug, error};
-use rusqlite::{types::ToSql, Connection};
+use rusqlite::{Connection, types::ToSql};
 use std::{
     cmp::Ordering,
     io::Write,
     mem,
     path::PathBuf,
-    sync::{mpsc::sync_channel, Arc, Mutex},
+    sync::{Arc, Mutex, mpsc::sync_channel},
     thread,
 };
 

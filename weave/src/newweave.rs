@@ -7,9 +7,9 @@ use std::{
     mem::replace,
 };
 
-use crate::{header::Header, Error, NamingConvention, Result, WriterInfo};
 #[allow(unused)]
 use crate::Compression;
+use crate::{Error, NamingConvention, Result, WriterInfo, header::Header};
 
 /// A builder for a new weave file.  The data should be written as a writer.  Closing the weaver
 /// will finish up the write and move the new file into place.  If the weaver is just dropped, the

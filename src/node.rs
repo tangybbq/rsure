@@ -4,8 +4,8 @@
 //! representations as iterators across SureNodes instead of keeping an
 //! entire tree in memory, we can process larger filesystem trees, using
 //! temporary space on the hard disk instead of using memory.
-use crate::{suretree::AttMap, Error, Result};
-use flate2::{read::GzDecoder, write::GzEncoder, Compression};
+use crate::{Error, Result, suretree::AttMap};
+use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use std::{
     fs::File,
     io::{self, BufRead, BufReader, BufWriter, Read, Write},

@@ -8,7 +8,7 @@ use env_logger::Builder;
 use lazy_static::lazy_static;
 use log::Log;
 use std::{
-    io::{stdout, Write},
+    io::{Write, stdout},
     sync::Mutex,
 };
 use time::{Duration, OffsetDateTime};

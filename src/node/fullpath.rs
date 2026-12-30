@@ -9,7 +9,7 @@
 //! more complicated that avoids computing (and allocating) the result
 //! paths for each node encountered.
 
-use crate::{escape::Unescape, node::SureNode, Result};
+use crate::{Result, escape::Unescape, node::SureNode};
 use std::{
     ffi::OsString,
     os::unix::ffi::OsStringExt,
