@@ -6,7 +6,6 @@ extern crate env_logger;
 #[macro_use]
 extern crate log;
 extern crate rand;
-extern crate tempdir;
 extern crate weave;
 
 use rand::{Rng, SeedableRng, rngs::StdRng};
@@ -16,7 +15,6 @@ use std::fs::{File, remove_file};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
-use tempdir::TempDir;
 use weave::{Compression, DeltaWriter, Entry, NewWeave, PullParser, Result, SimpleNaming};
 
 /// Number of iterations to make.  Note that the default check is greater than O(n^2) so the test
@@ -37,12 +35,12 @@ fn sccs() {
     // ignored by setting NO_SCCS=1 in the environment.
     let use_sccs = has_sccs() && env::var("NO_SCCS").is_err();
 
-    let tdir = TempDir::new("sccstest").unwrap();
+    let tdir = tempfile::tempdir().unwrap();
     let mut generator = Gen::new(tdir.path(), use_sccs).unwrap();
 
     // For debugging, this will cause the directory to not be removed.
     if env::var("KEEPTEMP").is_ok() {
-        tdir.into_path();
+        let _ = tdir.keep();
     }
 
     generator.new_sccs();

@@ -1,16 +1,14 @@
 // Test the naming convention code.
 
-extern crate tempdir;
 extern crate weave;
 
 use std::path::Path;
 
-use tempdir::TempDir;
 use weave::{Compression, NamingConvention, SimpleNaming};
 
 #[test]
 fn test_names() {
-    let tmp = TempDir::new("weave").unwrap();
+    let tmp = tempfile::tempdir().unwrap();
 
     let path = tmp.path().to_str().unwrap();
 

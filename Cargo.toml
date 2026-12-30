@@ -24,6 +24,7 @@ exclude = [
 
 [dependencies]
 chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
 crossbeam-channel = "0.5"
 data-encoding = "2.1.1"
 flate2 = "1.0"
@@ -31,8 +32,7 @@ libc = "0.2.11"
 log = "0.4.6"  # 0.4.6 needed to fix problem with named macro imports.
 openssl = "0.10"
 rusqlite = "0.26"
-structopt = "0.3"
-tempdir = "0.3"
+tempfile = "3.20"
 thiserror = "1.0"
 weave = { path = "weave", version = "0.4.0-dev" }
 zstd = "0.10"

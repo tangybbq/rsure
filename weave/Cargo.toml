@@ -27,4 +27,4 @@ zstd = "0.10"
 [dev-dependencies]
 env_logger = "0.9"
 rand = "0.8"
-tempdir = "0.3"
+tempfile = "3.20"

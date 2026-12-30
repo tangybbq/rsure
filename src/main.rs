@@ -3,59 +3,58 @@
 #![warn(bare_trait_objects)]
 
 use chrono::Local;
+use clap::{Parser, Subcommand};
 use std::{collections::BTreeMap, path::Path};
-use structopt::StructOpt;
-use tempdir::TempDir;
 
 use rsure::{Store, StoreTags, StoreVersion, Version, log_init, parse_store, show_tree};
 
 // For now, just use the crate's error type.
 pub use rsure::Result;
 
-#[derive(StructOpt)]
-#[structopt(name = "rsure", about = "File integrity")]
+#[derive(Parser)]
+#[command(name = "rsure", about = "File integrity")]
 struct Opt {
-    #[structopt(short = "f", long = "file", default_value = "2sure.dat.gz")]
+    #[arg(short = 'f', long = "file", default_value = "2sure.dat.gz")]
     /// Base of file name, default 2sure, will get .dat.gz appended
     file: String,
-    #[structopt(short = "d", long = "dir", default_value = ".")]
+    #[arg(short = 'd', long = "dir", default_value = ".")]
     /// Directory to scan, defaults to "."
     dir: String,
-    #[structopt(long = "tag")]
+    #[arg(long = "tag")]
     /// key=value to associate with scan
     tag: Vec<String>,
-    #[structopt(short = "v", long = "version")]
+    #[arg(short = 'v', long = "version")]
     version: Option<String>,
-    #[structopt(subcommand)]
+    #[command(subcommand)]
     command: Command,
 }
 
-#[derive(StructOpt)]
+#[derive(Subcommand)]
 enum Command {
-    #[structopt(name = "scan")]
+    #[command(name = "scan")]
     /// Scan a directory for the first time
     Scan,
-    #[structopt(name = "update")]
+    #[command(name = "update")]
     /// Update the scan using the dat/weave file
     Update,
-    #[structopt(name = "check")]
+    #[command(name = "check")]
     /// Compare the directory with the dat/weave file
     Check {
-        #[structopt(short = "i", long = "ignore")]
+        #[arg(short = 'i', long = "ignore")]
         /// Tag to ignore when comparing.
         ignore: Vec<String>,
     },
-    #[structopt(name = "signoff")]
+    #[command(name = "signoff")]
     /// Compare dat with bak file, or last two versions in weave file
     Signoff {
-        #[structopt(short = "i", long = "ignore")]
+        #[arg(short = 'i', long = "ignore")]
         /// Tag to ignore when comparing.
         ignore: Vec<String>,
     },
-    #[structopt(name = "show")]
+    #[command(name = "show")]
     /// Pretty print the dat file
     Show,
-    #[structopt(name = "list")]
+    #[command(name = "list")]
     /// List revisions in a given sure store
     List,
 }
@@ -64,7 +63,7 @@ enum Command {
 fn main() -> Result<()> {
     log_init();
 
-    let opt = Opt::from_args();
+    let opt = Opt::parse();
 
     let store = parse_store(&opt.file)?;
 
@@ -111,7 +110,7 @@ fn main() -> Result<()> {
 
 fn run_check(store: &dyn Store, opt: &Opt, latest: Version, ignore: &[&str]) -> Result<()> {
     // Perform a full scan to a temp store.
-    let tdir = TempDir::new("rsure")?;
+    let tdir = tempfile::Builder::new().prefix("rsure").tempdir()?;
     let tpath = tdir.path().join("check.dat.gz");
     let tstore = parse_store(tpath.to_str().unwrap())?;
     let mut tags = BTreeMap::new();

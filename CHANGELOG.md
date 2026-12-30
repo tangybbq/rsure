@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.og/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Changed
+
+- Rsure and weave use the 2024 edition, and need Rust 1.85 or later.
+- `--tag` and `--ignore` take one value each time they are given, and can
+  be repeated.  Before, `--tag a=1 scan` took `scan` as another tag.
+
 ## [0.9.3]
 
 ### Changed

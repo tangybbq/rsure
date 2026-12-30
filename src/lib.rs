@@ -57,7 +57,7 @@ mod suretree;
 ///
 /// ```rust
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// # let tmp = tempdir::TempDir::new("rsure-doc")?;
+/// # let tmp = tempfile::tempdir()?;
 /// # let dir = tmp.path().join("tree");
 /// # std::fs::create_dir(&dir)?;
 /// # let surefile = tmp.path().join("2sure.dat.gz");
