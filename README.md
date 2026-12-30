@@ -1,6 +1,6 @@
 # Rsure file integrity
 
-[![Build Status](https://travis-ci.org/d3zd3z/rsure.svg?branch=master)](https://travis-ci.org/d3zd3z/rsure)
+[![CI](https://github.com/tangybbq/rsure/actions/workflows/ci.yml/badge.svg)](https://github.com/tangybbq/rsure/actions/workflows/ci.yml)
 
 It has been said that backups aren't useful unless you've tested them.
 But, how does one know that a test restore actually worked?  Rsure is

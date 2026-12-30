@@ -11,7 +11,8 @@ See `PLAN.md` for current work and known bugs.
 ```shell
 cargo build --release           # debug builds hash slowly
 cargo test                      # both crates
-cargo clippy --all-targets
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all --check
 ```
 
 - Building links the system SQLite. Updating a surefile runs the external `diff`

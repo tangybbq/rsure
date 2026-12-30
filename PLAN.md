@@ -3,25 +3,14 @@
 Goal: snapshot a Mac, then verify a backup or restore of it, and be able to
 trust a clean result.
 
-Status: phase 1 in progress. Findings are from 2026-12-30, on macOS with Rust 1.100.
+Status: phase 1 is done, phase 2 is next. Findings are
+from 2026-12-30, on macOS with Rust 1.100.
 
-## 1. Rust 2024 edition
+## 1. Rust 2024 edition (done)
 
-A trial migration of both crates with `cargo fix --edition` compiled, and all
-unit and integration tests passed. The one failure was the `update` doctest,
-which needs `Box<dyn Error>`.
-
-- [x] Add a `[workspace]` with `weave`, so one command tests everything.
-- [x] Remove `naming/` (unused) and `benches/hash.rs` (did not build).
-- [x] Move to edition 2024 and set `rust-version`.
-- [x] Run rustfmt as its own commit, then clear the clippy errors and warnings.
-- [ ] Replace old dependencies:
-  - `structopt` with `clap` derive, and `tempdir` with `tempfile`
-  - `lazy_static`, `num_cpus` and `crossbeam::scope` with `std`
-  - drop `regex` from the root crate, which does not use it
-  - `openssl` with a pure Rust SHA-1, if its speed holds up
-  - update `rusqlite`, `thiserror`, `zstd` and the rest
-- [ ] Replace the Travis config with GitHub Actions on Linux and macOS.
+Both crates are in one workspace, on edition 2024 with a minimum of Rust 1.85.
+Unused code is gone, dependencies are current, and OpenSSL is no longer needed.
+CI moved to GitHub Actions, but has not run yet, as nothing has been pushed.
 
 ## 2. Tests and correctness bugs
 
