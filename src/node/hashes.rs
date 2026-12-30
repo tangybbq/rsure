@@ -7,7 +7,7 @@ use crate::{
     progress::Progress,
     store::{Store, TempCleaner},
 };
-use crossbeam::channel::{Sender, bounded};
+use crossbeam_channel::{Sender, bounded};
 use data_encoding::HEXLOWER;
 use log::{debug, error};
 use rusqlite::{Connection, types::ToSql};
@@ -53,7 +53,7 @@ impl<'a, S: Source> HashUpdater<'a, S> {
         let meter = Arc::new(Mutex::new(Progress::new(estimate.files, estimate.bytes)));
         let (mut conn, temp) = self.setup_db()?;
 
-        let (tx, rx) = sync_channel(num_cpus::get());
+        let (tx, rx) = sync_channel(num_workers());
 
         let iter = into_tracker(self.source.iter()?, base);
         let mut count = 0;
@@ -120,8 +120,8 @@ impl<'a, S: Source> HashUpdater<'a, S> {
         let trans = conn.transaction()?;
 
         let meter2 = meter.clone();
-        crossbeam::scope(move |s| {
-            let ncpu = num_cpus::get();
+        thread::scope(move |s| -> Result<()> {
+            let ncpu = num_workers();
 
             // The work channel.  Single sender, multiple receivers (one
             // for each CPU).
@@ -133,7 +133,8 @@ impl<'a, S: Source> HashUpdater<'a, S> {
             // This thread reads the nodes, and submits work requests for
             // them.  This will close the channel when it finishes, as the
             // work_send is moved in.
-            s.spawn(move |_| {
+            let mut threads = vec![];
+            threads.push(s.spawn(move || {
                 let mut count = 0;
                 for entry in iter {
                     let entry = entry.unwrap(); // TODO: Handle error.
@@ -149,19 +150,20 @@ impl<'a, S: Source> HashUpdater<'a, S> {
                         count += 1;
                     }
                 }
-            });
+            }));
 
             // Fire off a thread for each worker.
             for _ in 0..ncpu {
                 let work_recv = work_recv.clone();
                 let result_send = result_send.clone();
                 let meter2 = meter2.clone();
-                s.spawn(move |_| {
+                threads.push(s.spawn(move || {
                     for work in work_recv {
                         hash_one_file(&work, &result_send, &meter2);
                     }
-                });
+                }));
             }
+            drop(work_recv);
             drop(result_send);
 
             // And, in the main thread, take all of the results, and add
@@ -175,9 +177,13 @@ impl<'a, S: Source> HashUpdater<'a, S> {
                     .unwrap();
             }
             trans.commit()?;
-            ok_result()
-        })
-        .map_err(|e| Error::Hash(format!("{:?}", e)))??;
+
+            // Report a panic in any of the threads as an error.
+            for th in threads {
+                th.join().map_err(|e| Error::Hash(format!("{:?}", e)))?;
+            }
+            Ok(())
+        })?;
 
         meter.lock().unwrap().flush();
         Ok(HashMerger {
@@ -226,9 +232,9 @@ fn hash_one_file(work: &HashWork, sender: &Sender<HashInfo>, meter: &Arc<Mutex<P
     meter.lock().unwrap().update(1, work.size);
 }
 
-// To make it easier to return a typed result.
-fn ok_result() -> Result<()> {
-    Ok(())
+// How many files to hash at once.
+fn num_workers() -> usize {
+    thread::available_parallelism().map_or(1, |n| n.get())
 }
 
 impl<S: Source> HashMerger<S> {

@@ -5,13 +5,12 @@
 //! how far along we think we are.
 
 use env_logger::Builder;
-use lazy_static::lazy_static;
 use log::Log;
 use std::{
     io::{Write, stdout},
-    sync::Mutex,
+    sync::{LazyLock, Mutex},
+    time::{Duration, Instant},
 };
-use time::{Duration, OffsetDateTime};
 
 // The Rust logging system (log crate) only allows a single logger to be
 // logged once.  If we want to capture this, it has to be done before any
@@ -23,7 +22,7 @@ struct State {
     message: String,
 
     // When we next expect to update the message.
-    next_update: OffsetDateTime,
+    next_update: Instant,
 
     // Set to true if the logging system has been initialized.
     is_logging: bool,
@@ -54,22 +53,22 @@ pub fn log_init() {
 }
 
 // There are two update intervals, depending on whether we are logging.
-fn update_interval(is_logging: bool) -> OffsetDateTime {
+fn update_interval(is_logging: bool) -> Instant {
     if is_logging {
-        OffsetDateTime::now_utc() + Duration::milliseconds(250)
+        Instant::now() + Duration::from_millis(250)
     } else {
-        OffsetDateTime::now_utc() + Duration::seconds(5)
+        Instant::now() + Duration::from_secs(5)
     }
 }
 
-lazy_static! {
-    // The current global state.
-    static ref STATE: Mutex<State> = Mutex::new(State {
+// The current global state.
+static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| {
+    Mutex::new(State {
         message: String::new(),
         next_update: update_interval(false),
         is_logging: false,
-    });
-}
+    })
+});
 
 impl State {
     /// Called to advance to the next message, sets the update time
@@ -103,7 +102,7 @@ impl State {
     /// update message would be slower than the possible system call needed
     /// to determine the current time.
     fn need_update(&self) -> bool {
-        OffsetDateTime::now_utc() >= self.next_update
+        Instant::now() >= self.next_update
     }
 }
 
